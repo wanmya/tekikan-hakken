@@ -834,10 +834,26 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 #owFade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 60;
   background: radial-gradient(circle at 50% 50%, #f4e8ff 0%, #9b6bff 45%, #241046 100%); }
 #owFade.on { opacity: 1; transition: none; }
+/* ===== 自分の艦の読み込み（2026-12-29） ===== */
+#shipDlg { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(8, 20, 34, 0.45); }
+#shipDlg[hidden] { display: none; }
+#shipDlg .box { width: min(480px, calc(100vw - 20px)); max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; padding: 14px; background: #fbfdff; border: 1px solid var(--line); border-radius: 14px; font: 500 14px/1.6 var(--font-ui); color: var(--ink); }
+#shipDlg h3 { margin: 0 0 6px; font-size: 17px; } #shipDlg p { margin: 6px 0; }
+#shipDlg canvas { display: block; width: 100%; height: clamp(150px, 28dvh, 230px); border-radius: 10px; touch-action: pan-y; cursor: grab; }
+#shipDlg small { display: block; font-size: 12px; color: var(--ink-dim); margin: 4px 0; }
+#shipDlg details { font-size: 12.5px; margin: 8px 0; } #shipDlg summary { cursor: pointer; font-weight: 700; padding: 4px 0; } #shipDlg ul { margin: 4px 0; padding-left: 1.3em; }
+#shipDlg .f { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 700; } #shipDlg .f input { flex: 1; min-width: 0; }
+#shipDlg .f input[type=text] { font: 500 16px var(--font-ui); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; } #shipDlg .f b { min-width: 3.2em; text-align: right; }
+#shipDlg .stats { padding: 6px 8px; background: #f3f6f9; border-radius: 10px; font-size: 12px; } #shipDlg .err { color: #a32a1c; font-weight: 700; }
+#shipDlg .turns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #shipDlg .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+#shipDlg button { font: 800 14px var(--font-ui); min-height: 40px; border-radius: 12px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--line); background: #f3f6f9; color: var(--ink); }
+#shipDlg .turns button { font-size: 12px; padding: 6px 4px; } #shipDlg button.go { background: var(--go); color: #fff; border: 0; } #shipDlg button.wide { width: 100%; }
+#shipDlg button.del { color: #a32a1c; margin-right: auto; } #shipDlg button:disabled { opacity: 0.5; cursor: default; }
+#sgTitle .sgmine { margin: 6px 0; } #sgTitle .sgmine #sgShipAdd { flex: 1; border-style: dashed; } #sgTitle [hidden] { display: none; }
 /* ===== 潜水艦バトル：タイトル ===== */
 #sgTitle { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 24px 12px 40px; background: linear-gradient(180deg, rgba(4, 20, 38, 0.72), rgba(2, 10, 22, 0.9)); }
 #sgTitle[hidden] { display: none; }
-#subHelp, #spvpDlg, #spvpAsk, #hello, #subDesign, #msg { z-index: 45 !important; }   /* タイトルの上に出す */
+#subHelp, #spvpDlg, #spvpAsk, #hello, #subDesign, #shipDlg, #msg { z-index: 45 !important; }   /* タイトルの上に出す */
 #sgTitle .sgbox { width: min(560px, 100%); background: rgba(240, 248, 255, 0.95); color: var(--ink); border-radius: 18px; padding: 20px 20px 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); font-family: var(--font-ui); }
 #sgTitle .sgk { margin: 0; font: 500 12px var(--font-mono); letter-spacing: 0.25em; color: var(--ink-dim); }
 #sgTitle h1 { margin: 2px 0 0; font-size: 32px; font-weight: 800; }
@@ -1103,6 +1119,8 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
   <div class="pfoot"><button type="button" class="pcancel" id="placeBack" hidden>もどる</button><button type="button" class="pcancel" id="placeCancel">やめる</button></div>
 </div>
 <form id="chat" hidden autocomplete="off"><input id="chatText" type="text" maxlength="40" placeholder="ひとこと（40文字まで）" aria-label="ひとこと"><button type="submit">送る</button></form>
+<div id="shipDlg" hidden role="dialog" aria-modal="true" aria-label="自分の艦"><div class="box" id="shipBox"></div></div>
+<input type="file" id="shipFile" multiple hidden>
 <div id="subDesign" hidden role="dialog" aria-label="潜水艦の設計"><div class="box" id="sdBox"></div></div>
 <div id="bplace" hidden role="dialog" aria-label="建物の置き場所">
   <div class="row"><span class="dir"><span id="bpDir">正面：南</span><small>歩くと置き場所が動きます。黄色の枠の地面を平らにならします</small></span>
@@ -1278,7 +1296,7 @@ body.ow:not(.owf) #plFire, body.ow:not(.owf) #plSwap, body.ow:not(.owf) .skB, bo
 </div></div>
 <div id="owFade" aria-hidden="true"></div>
 <div id="loading">読み込み中…</div>
-<div id="drop" hidden>ここに .glb を放すと、目の前に置きます</div>
+<div id="drop" hidden>ここに .glb を放すと、自分の艦として読み込みます</div>
 
 <script type="importmap">
 { "imports": {
@@ -3405,6 +3423,17 @@ const LIGHT_RE = /^(ライト|light|lamp|headlight)/i, PERI_RE = /^(潜望鏡|pe
 const GUN_RE = /^(主砲|main.?gun)/i, CIWS_RE = /^ciws/i, BOW_RE = /^(前方|bow|front)$/i;
 const AEGIS_LIMITS = { length: 200, width: 30, height: 60 };
 const SUB_LIMITS = { length: 200, width: 30, height: 60 };   // 2026-12-19：潜水艦は全長 200m・幅 30m まで
+// 潜望鏡のない「自分の艦」に、いちばん高い所（ふつうはセイル）から細い潜望鏡を足す
+function addPeriscope(model, box) {
+  const top = new THREE.Vector3(0, -Infinity, 0), p = new THREE.Vector3();
+  model.updateWorldMatrix(true, true);
+  model.traverse((o) => { const P = o.isMesh && o.geometry && o.geometry.attributes.position; if (!P) return; for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (p.y > top.y) top.copy(p); } });
+  const L = box.max.z - box.min.z, h = THREE.MathUtils.clamp(L * 0.03, 0.6, 3), r = THREE.MathUtils.clamp(L * 0.0015, 0.06, 0.2);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h * 2, 10), new THREE.MeshStandardMaterial({ color: 0x3a444c, roughness: 0.6 }));
+  m.name = '潜望鏡'; m.castShadow = true; m.position.copy(top);   // 半分は艦の中
+  model.add(m); model.worldToLocal(m.position); m.updateMatrixWorld(true);
+  return m;
+}
 function rigBoat(item, root, model, gltf, def) {
   const kind = def.rig === 'sub' ? 'sub' : 'ship';
   let box = modelBox(root, model);
@@ -3435,15 +3464,18 @@ function rigBoat(item, root, model, gltf, def) {
     model.traverse((o) => { if (!lightPart && LIGHT_RE.test(o.name || '')) lightPart = o; if (!periPart && PERI_RE.test(o.name || '')) periPart = o; });
     // 2026-12-19：ライトはなくてもよい。前は ライト → 前方 の部品 → なければ Blender の −Y（車と同じ）
     if (!lightPart) model.traverse((o) => { if (!bowPart && BOW_RE.test((o.name || '').trim())) bowPart = o; });
+    let fitted = false; model.traverse((o) => { if (o.userData && o.userData.sgFit) fitted = true; });   // 2026-12-29：読み込みの画面で向きを決めた「自分の艦」
+    if (fitted && !periPart) periPart = addPeriscope(model, box);
     if (!periPart) reasons.push('「潜望鏡」という名前の部品がありません');
     if (reasons.length) throw new RuleError(kind, reasons);
     const fp = lightPart || bowPart;
-    if (fp) {
+    if (fitted) { box = modelBox(root, model); size = box.getSize(new THREE.Vector3()); }
+    else if (fp) {
       const c0 = box.getCenter(new THREE.Vector3()), lc = new THREE.Box3().setFromObject(fp).getCenter(new THREE.Vector3());
       const turn = Math.round(-Math.atan2(lc.x - c0.x, lc.z - c0.z) / (Math.PI / 2)) * (Math.PI / 2);   // ライト（前方）を +Z 側へ（90° 単位）
       model.rotation.y = turn; box = modelBox(root, model); size = box.getSize(new THREE.Vector3());
     }
-    if (bowPart && !lightPart) bowPart.visible = false;
+    if (bowPart && (fitted ? (bowPart.name || '').trim() === '前方' : !lightPart)) bowPart.visible = false;   // 自分の艦では、bow などの名前は本物の艦首かもしれないので消さない
   }
   // 上から見た縦横比：長いほうを進む向き（Z）にそろえる。ほぼ正方形なら、どの向きにも進める
   const square = kind === 'ship' && !aegis && Math.max(size.x, size.z) / Math.max(0.01, Math.min(size.x, size.z)) < 1.15;
@@ -6735,9 +6767,8 @@ window.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.hidden =
 window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropEl.hidden = true; });
 window.addEventListener('drop', (e) => {
   e.preventDefault(); dropEl.hidden = true;
-  if (OW.on) { showMsg('べつの世界にはまだ置けません'); return; }
-  const f = [...e.dataTransfer.files].find((x) => /\.(glb|gltf)$/i.test(x.name));
-  if (f) tryAddProp(f); else showMsg('.glb のファイルを放してください');
+  const f = [...e.dataTransfer.files];   // 2026-12-29：放したファイルは、自分の艦として読み込む
+  if (f.length) importShip(f);
 });
 async function tryAddProp(f) {
   if (ride) { showMsg('降りてから置いてください'); return; }
@@ -8081,7 +8112,7 @@ function syncPeers(peers) {
     o.t.an = pr.an === 1 || pr.an === 2 ? pr.an : 0;
     o.t.wp = typeof pr.wp === 'string' && AV_WP[pr.wp] ? pr.wp : null;
     o.t.ac = Array.isArray(pr.ac) && Number.isInteger(pr.ac[0]) && ['sw', 'gun', 'dig'].includes(pr.ac[1]) ? [pr.ac[0], pr.ac[1]] : null;
-    o.t.sg = Array.isArray(pr.sg) && ['std', 's', 'm', 'l'].includes(pr.sg[0]) && typeof pr.sg[1] === 'string' && pr.sg[1].length < 400 ? [pr.sg[0], pr.sg[1]] : null;   // 潜水艦バトル：艦の種類と設計
+    o.t.sg = Array.isArray(pr.sg) && ['std', 's', 'm', 'l', 'c'].includes(pr.sg[0]) && typeof pr.sg[1] === 'string' && pr.sg[1].length < 400 ? (pr.sg[0] !== 'c' ? [pr.sg[0], pr.sg[1]] : shipDims(pr.sg[2]) ? ['c', pr.sg[1], pr.sg[2]] : null) : null;   // 潜水艦バトル：艦の種類と設計（'c' は自分で読み込んだ艦。大きさだけ届く）
     if (o.first) { o.pos.set(o.t.x, o.t.y, o.t.z); o.face = o.t.f; o.first = false; }
     const nm = net.names.get(p.by);
     setLabel(o, (nm || 'だれか') + (p.isMe ? '（別のタブ）' : ''));
@@ -8175,7 +8206,7 @@ function sendPresence() {
     w: OW.on ? 1 : undefined,   // 2026-12-01：べつの世界にいる（同じ世界の人にだけ見える）
     v: ride && ride.shared ? ride.id : runShown ? runShown.id : null,       // みんなの車を運転中なら、その車の番号と位置（運転していないときは、配達中の自分のトラック）
     vc: ride && ride.shared ? pose(ride) : runShown ? pose(runShown) : null,
-    sg: SG.v && ride === SG.v ? [SG.kind, JSON.stringify(subScOf(SG.v) || {})] : undefined,   // 潜水艦バトル：自分の艦の種類と設計（相手の画面で同じ艦を作る）
+    sg: SG.v && ride === SG.v ? [isMyShip(SG.kind) ? 'c' : SG.kind, JSON.stringify(subScOf(SG.v) || {}), ...(isMyShip(SG.kind) ? [['x', 'y', 'z'].map((k) => Math.round(SG.v.item.size[k] * 100) / 100)] : [])] : undefined,   // 潜水艦バトル：自分の艦の種類と設計（相手の画面で同じ艦を作る）
   };
   const key = JSON.stringify(msg);
   if (key === net.lastSent && clock.elapsedTime - net.sentAt < 3) return;
@@ -11633,17 +11664,21 @@ function battleReady(v) {   // 対戦の始まり：自分の艦を満タンに�
 }
 const mySubs = () => vehicles.filter((v) => v.mine && vtype(v) === 'sub' && !v.sunk && !v.ai);
 // 小型艦・中型艦・大型艦：シーキャットの .glb をそのまま大きさだけ変える（いちばん上の部品の位置と大きさを何倍かにする）
-const SPVP_KINDS = [{ k: 'std', name: 'シーキャット', s: 1 }, { k: 's', name: '小型艦', s: 0.7 }, { k: 'm', name: '中型艦', s: 1.4 }, { k: 'l', name: '大型艦', s: 2.5 }];   // 潜水艦バトル：SG_KINDS と同じ
 function scaleGlb(buf, s) {
+  return editGlb(buf, (j) => {
+    const roots = (j.scenes && j.scenes[j.scene || 0] && j.scenes[j.scene || 0].nodes) || [];
+    for (const i of roots) {
+      const n = j.nodes[i];
+      if (n.matrix) { n.matrix = n.matrix.map((x, k) => (k % 4 === 3 ? x : x * s)); continue; }
+      n.scale = (n.scale || [1, 1, 1]).map((x) => x * s);
+      if (n.translation) n.translation = n.translation.map((x) => x * s);
+    }
+  });
+}
+function editGlb(buf, fn) {   // .glb の中の JSON だけを書きかえる（形のデータはそのまま）
   const dv = new DataView(buf), jl = dv.getUint32(12, true);
   const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
-  const roots = (j.scenes && j.scenes[j.scene || 0] && j.scenes[j.scene || 0].nodes) || [];
-  for (const i of roots) {
-    const n = j.nodes[i];
-    if (n.matrix) { n.matrix = n.matrix.map((x, k) => (k === 15 ? x : x * s)); continue; }
-    n.scale = (n.scale || [1, 1, 1]).map((x) => x * s);
-    if (n.translation) n.translation = n.translation.map((x) => x * s);
-  }
+  fn(j);
   let js = new TextEncoder().encode(JSON.stringify(j));
   const pad = (4 - (js.length % 4)) % 4;
   if (pad) { const t = new Uint8Array(js.length + pad); t.set(js); t.fill(0x20, js.length); js = t; }
@@ -11744,7 +11779,7 @@ function renderSpvpDlg() {
   const curTxt = cur ? (() => { const c = subScOf(cur); return `<b>${escH(cur.name || '潜水艦')}</b>・${c && c.pw === 'd' ? `🔋 通常動力（電池 ${c.bat} 個）` : '☢ 原潜'}・最高 ${maxKt(cur)} ノット・HP ${hpMaxOf(cur)}・最大深度 ${maxDepthOf(cur)}m`; })() : 'まだ潜水艦に乗っていません';
   el('spvpDlgB').innerHTML = `<p>相手：${them}</p><p>あなたの艦：${curTxt}</p>
     <h4>自分が出した潜水艦</h4><div class="spl">${subs.length ? subs.map((v, i) => `<button type="button" data-sv="${i}"${v === cur ? ' aria-pressed="true"' : ''}>${escH(v.name || '潜水艦')}<small>${(v.item.size.z).toFixed(0)}m・HP ${hpMaxOf(v)}</small></button>`).join('') : '<small>ありません</small>'}</div>
-    <h4>新しく出す（設計も決める）</h4><div class="spl">${SPVP_KINDS.map((K) => `<button type="button" data-sk="${K.k}">${K.name}<small>長さ ${Math.round(30 * K.s)}m</small></button>`).join('')}</div>
+    <h4>新しく出す（設計も決める）</h4><div class="spl">${sgAllKinds().map((K) => `<button type="button" data-sk="${K.k}">${escH(K.name)}<small>${K.my ? K.note : `長さ ${Math.round(30 * K.s)}m`}</small></button>`).join('')}</div>
     <div class="row"><button type="button" data-q="design"${cur ? '' : ' disabled'}>🛠 設計を変える</button><button type="button" data-q="help">📖 説明</button></div>
     <small>開始すると、5km 以上はなれたランダムな海へ移ります。HP・魚雷・電池は満タン、弾頭・誘導・デコイが 1 本ずつ装填ずみです（撃つ前に注水が要ります）。</small>
     <div class="row"><button type="button" data-q="quit">やめる</button><button type="button" data-q="hide">閉じる</button><button type="button" class="go" data-q="rdy"${cur && SPVP.ph === 'pick' ? '' : ' disabled'} aria-pressed="${SPVP.me.rdy}">${SPVP.me.rdy ? '✅ 準備完了（取り消す）' : '準備完了'}</button></div>`;
@@ -11766,7 +11801,7 @@ el('spvpDlg').addEventListener('click', async (e) => {
     takeWheel(v); showMsg(`${v.name} に乗りました`); renderSpvpDlg(); return;
   }
   if (b.dataset.sk) {
-    const K = SPVP_KINDS.find((x) => x.k === b.dataset.sk); if (!K) return;
+    const K = sgAllKinds().find((x) => x.k === b.dataset.sk); if (!K) return;
     el('spvpDlg').hidden = true;
     const nv = await sgSpawnMine(K.k);   // 潜水艦バトル：艦を入れかえる（設計はその種類で覚えているもの）
     if (nv) showMsg(`${K.name} に乗りました`);
@@ -13543,6 +13578,261 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+/* ================= 2026-12-29：自分の艦（glTF の読み込み。わんみゃさんの案） =================
+   ・タイトルの「＋ 自分の艦を読み込む」で .glb（または .gltf ＋ .bin ＋ 画像）を選ぶ → 向き・全長・名前を決める → 性能（設計）を決める
+   ・読み込んだ形は、向きと大きさをそろえた 1 つの .glb にして、この端末の IndexedDB（sg-ships）に入れる。設計はほかの艦と同じ sg.cfg.<種類>
+   ・艦の種類（SG.kind）は 'c-…'。いちばん上に「sgFit」という部品を足してあり、rigBoat はその艦だけ、向きを自動で変えず、潜望鏡がなければ足す
+   ・対戦の相手には形を送らない。相手の画面では、同じ全長・幅・高さに のばしたシーキャットで出る（当たる大きさ・HP は同じ） */
+const SHIP_MAX = 8, SHIP_LEN = [10, SUB_LIMITS.length], SHIP_W = SUB_LIMITS.width - 0.5, SHIP_H = SUB_LIMITS.height * 0.9;   // 高さは、足す潜望鏡のぶん すこし小さく
+const SHIP_ID = /^c-[a-z0-9]{4,12}$/;
+const SHIPS = [];   // { id, name, size: [幅, 高さ, 全長], tris, at }（形そのものは IndexedDB の glb）
+const isMyShip = (k) => SHIP_ID.test(k);
+const shipKind = (S) => ({ k: S.id, name: S.name, note: `自分の艦・全長 ${Math.round(S.size[2])}m`, my: true });
+let shipDbP = null;
+function shipDb() {
+  if (!shipDbP) {
+    shipDbP = new Promise((ok, ng) => {
+      const q = indexedDB.open('sg-ships', 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('meta', { keyPath: 'id' }); q.result.createObjectStore('glb'); };
+      q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); q.onblocked = () => ng(new Error('blocked'));
+    });
+    shipDbP.catch(() => { shipDbP = null; });
+  }
+  return shipDbP;
+}
+async function shipTx(mode, fn) {   // 書き終わってから返る
+  const db = await shipDb();
+  return new Promise((ok, ng) => { const t = db.transaction(['meta', 'glb'], mode), r = fn(t.objectStore('meta'), t.objectStore('glb')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ng(t.error || new Error('保存できません')); });
+}
+async function loadShips() {
+  try {
+    const list = await Promise.race([shipTx('readonly', (m) => m.getAll()), new Promise((ok, ng) => setTimeout(() => ng(new Error('timeout')), 4000))]);
+    SHIPS.length = 0; SHIPS.push(...list.filter((S) => S && isMyShip(S.id) && Array.isArray(S.size)).sort((a, b) => a.at - b.at));
+  } catch (e) { console.warn('loadShips', e); }   // 使えないブラウザ：はじめからある艦だけで遊ぶ
+}
+async function shipGlb(id) {
+  const b = await shipTx('readonly', (m, g) => g.get(id));
+  if (!b) throw new Error('艦の形が見つかりません');
+  return b;
+}
+
+/* ---- えらんだファイルを、ほかのファイルを使わない 1 つの .glb にまとめる ---- */
+class ShipError extends Error {}
+const SHIP_PACKED = { KHR_draco_mesh_compression: 1, EXT_meshopt_compression: 1, KHR_texture_basisu: 1 };   // 読めない圧縮
+function makeGlb(j, bin) {
+  const js = new TextEncoder().encode(JSON.stringify(j)), jl = (js.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+  const out = new Uint8Array(20 + jl + (bl ? 8 + bl : 0)), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4e4f534a, true); out.fill(0x20, 20, 20 + jl); out.set(js, 20);
+  if (bl) { dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004e4942, true); out.set(bin, 28 + jl); }
+  return out.buffer;
+}
+async function packShipFiles(files) {
+  const main = files.find((f) => /\.glb$/i.test(f.name)) || files.find((f) => /\.gltf$/i.test(f.name));
+  if (!main) throw new ShipError('.glb か .gltf のファイルを選んでください');
+  if (files.reduce((n, f) => n + f.size, 0) > SHARE_MAX) throw new ShipError(`ファイルが大きすぎます（合わせて ${SHARE_MAX / 1048576}MB まで）。画像を小さくするか、形を軽くしてください`);
+  const buf = await main.arrayBuffer(), dv = new DataView(buf);
+  let j, bin0 = null;
+  try {
+    if (buf.byteLength > 20 && dv.getUint32(0, true) === 0x46546c67) {
+      const jl = dv.getUint32(12, true), at = 20 + jl;
+      j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+      if (at + 8 <= buf.byteLength) bin0 = new Uint8Array(buf, at + 8, dv.getUint32(at, true));
+    } else j = JSON.parse(new TextDecoder().decode(buf));
+  } catch (e) { throw new ShipError('glTF のファイルとして読めませんでした。書き出しなおしてください'); }
+  if (!j || !j.asset || !Array.isArray(j.scenes) || !j.scenes.length || !Array.isArray(j.nodes)) throw new ShipError('glTF 2.0 の形が入っていません');
+  if ((j.extensionsRequired || []).some((x) => SHIP_PACKED[x])) throw new ShipError('圧縮された glTF は読めません。Blender の書き出しで「圧縮」のチェックを外してください');
+  const miss = [], parts = []; let len = 0;
+  const add = (u8) => { const at = len; parts.push([at, u8]); len = (len + u8.length + 3) & ~3; return at; };
+  const read = async (uri) => {
+    if (/^data:/i.test(uri)) return new Uint8Array(await (await fetch(uri)).arrayBuffer());
+    let n = uri; try { n = decodeURIComponent(uri); } catch (e) { /* そのまま */ }
+    n = n.split(/[\\/]/).pop().toLowerCase();
+    const f = files.find((q) => q.name.toLowerCase() === n);
+    if (!f) { miss.push(n.slice(0, 60)); return new Uint8Array(0); }
+    return new Uint8Array(await f.arrayBuffer());
+  };
+  const base = [];
+  for (const [i, b] of (j.buffers || []).entries()) base.push(add(b.uri ? await read(b.uri) : i === 0 && bin0 ? bin0 : new Uint8Array(0)));
+  for (const v of j.bufferViews || []) { v.byteOffset = (v.byteOffset || 0) + (base[v.buffer] || 0); v.buffer = 0; }
+  for (const m of j.images || []) {
+    if (!m.uri) continue;
+    const u8 = await read(m.uri), type = (/^data:([^;,]+)/i.exec(m.uri) || [])[1] || (/\.jpe?g$/i.test(m.uri) ? 'image/jpeg' : /\.webp$/i.test(m.uri) ? 'image/webp' : 'image/png');
+    (j.bufferViews = j.bufferViews || []).push({ buffer: 0, byteOffset: add(u8), byteLength: u8.length });
+    m.bufferView = j.bufferViews.length - 1; m.mimeType = type; delete m.uri;
+  }
+  if (miss.length) throw new ShipError(`いっしょに使うファイルが足りません：${[...new Set(miss)].slice(0, 4).join('、')}。.gltf とまとめて選ぶか、1 つにまとまる .glb で書き出してください`);
+  const bin = new Uint8Array(len); for (const [at, u8] of parts) bin.set(u8, at);
+  if (len) j.buffers = [{ byteLength: len }]; else delete j.buffers;
+  return { buf: makeGlb(j, bin), name: main.name.replace(/\.(glb|gltf)$/i, '') };
+}
+// いちばん上に部品を 1 つ足して、全体の向き（q）と大きさ（s = [x, y, z]）を変える
+function wrapGlb(buf, q, s, fit) {
+  return editGlb(buf, (j) => {
+    const sc = j.scenes[j.scene || 0];
+    j.nodes.push({ name: 'sgFit', children: sc.nodes || [], rotation: q, scale: s, extras: fit ? { sgFit: 1 } : {} });
+    sc.nodes = [j.nodes.length - 1];
+  });
+}
+// ほかの人の「自分の艦」の代わり：同じ全長・幅・高さに のばしたシーキャット
+let seacatSize = null;
+async function standInGlb(d) {
+  const b = b64ToBuf(SEACAT_GLB_B64);
+  if (!seacatSize) seacatSize = (await buildThing(b, 'シーキャット', 'sub')).size.clone();
+  return wrapGlb(b, [0, 0, 0, 1], [d[0] / seacatSize.x, d[1] / seacatSize.y, d[2] / seacatSize.z], false);
+}
+const shipDims = (a) => (Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'number' && Number.isFinite(x)) && a[0] >= 0.5 && a[0] <= SUB_LIMITS.width && a[1] >= 0.5 && a[1] <= SUB_LIMITS.height && a[2] >= 1 && a[2] <= SUB_LIMITS.length ? a : null);
+
+/* ---- 読み込みの画面：向き・全長・名前 ---- */
+const SHIPUI = { on: false, P: null, buf: null, id: null, q: new THREE.Quaternion(), raw: null, want: 60, len: 60, max: 200, busy: false };
+function openShipDlg(html) { SHIPUI.on = true; el('shipBox').innerHTML = html; el('shipDlg').hidden = false; el('shipDlg').scrollTop = 0; }
+function closeShipDlg() {
+  const P = SHIPUI.P;
+  if (P) { P.scene.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); } }); P.r.dispose(); P.r.forceContextLoss(); }
+  Object.assign(SHIPUI, { on: false, P: null, buf: null, id: null, raw: null, busy: false });
+  el('shipDlg').hidden = true; el('shipBox').innerHTML = '';
+}
+const SHIP_HELP = `<details><summary>艦の作りかた（Blender など）</summary><ul>
+  <li>形だけで動きます。大きさと向きは、読み込んだあとに直せます。</li>
+  <li><b>書き出し</b>：glTF バイナリー（.glb）。「圧縮」は外す。${SHARE_MAX / 1048576}MB・${TRI_MAX / 10000} 万三角形まで。スマホでは 10 万三角形くらいまでが軽いです。</li>
+  <li><b>部品の名前</b>（なくてもよい）：<code>潜望鏡</code>＝回る潜望鏡（なければ足します）、<code>ライト</code>＝前を照らす明かり、<code>魚雷_1</code> <code>魚雷_2</code>…＝発射管（数がそのまま発射管の数。なければ ${TUBES} 門）、<code>前方</code>＝前の目印（見えなくなります）。</li>
+  <li><b>カスタムプロパティ</b>（なくてもよい）：<code>最高速度</code>（ノット）・<code>最大深度</code>（m）は、設計のはじめの値になります。</li></ul></details>`;
+function shipStart(err) {   // ファイルをえらぶ画面
+  openShipDlg(`<h3>自分の艦を読み込む</h3>
+    <p>glTF の潜水艦を選びます。<b>.glb</b> なら 1 つだけ、<b>.gltf</b> なら .bin と画像もまとめて選んでください。</p>
+    ${err ? `<p class="err" role="alert">${escH(err)}</p>` : ''}
+    <button type="button" class="go wide" data-ship="file">ファイルを選ぶ</button>${SHIP_HELP}
+    <small>艦は、この端末のこのブラウザにだけ保存されます。元のファイルは消さないでください。対戦の相手には、同じ大きさのシーキャットの形で見えます。</small>
+    <div class="row"><button type="button" data-ship="no">やめる</button></div>`);
+}
+async function importShip(files) {
+  if (aiBattle || SPVP) { showMsg('対戦中は読み込めません'); return; }
+  if (SHIPUI.busy) return;
+  if (SHIPUI.on) closeShipDlg();
+  if (SHIPS.length >= SHIP_MAX) { showMsg(`自分の艦は ${SHIP_MAX} 隻までです。使わない艦を消してください`); return; }
+  openShipDlg('<h3>自分の艦を読み込む</h3><p>読み込んでいます…</p>');
+  SHIPUI.busy = true;
+  try {
+    const p = await packShipFiles(files);
+    await shipEditor(p.buf, null, cleanShipName(p.name));
+  } catch (e) {
+    console.warn('importShip', e);
+    closeShipDlg(); shipStart(e instanceof ShipError ? e.message : '読み込めませんでした。形がこわれているか、使えない機能が入っています');
+  } finally { SHIPUI.busy = false; }
+}
+const cleanShipName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || '自分の艦';
+async function editMyShip(id) {
+  const S = SHIPS.find((q) => q.id === id); if (!S || SHIPUI.busy) return;
+  try { await shipEditor(await shipGlb(id), id, S.name); } catch (e) { console.warn('editMyShip', e); closeShipDlg(); showMsg('この艦の形を読めませんでした'); }
+}
+async function shipEditor(buf, id, name) {
+  const gltf = await loader.parseAsync(buf.slice(0), ''), src = gltf.scene, tris = countTris(src);
+  if (tris < 1) throw new ShipError('形（メッシュ）が入っていません');
+  if (tris > TRI_MAX) throw new ShipError(`形が細かすぎます（${Math.round(tris / 10000)} 万三角形。${TRI_MAX / 10000} 万まで）。Blender の「デシメート」などで減らしてください`);
+  openShipDlg(`<h3>${id ? '艦をなおす' : '向きと大きさを決める'}</h3>
+    <canvas id="shipView" aria-label="艦の形（指やマウスで回せます）"></canvas>
+    <small>オレンジの矢印が前です。艦首が矢印の側に来るように回してください（絵は指やマウスで回せます）。</small>
+    <div class="turns"><button type="button" data-turn="y">横に 90° 回す</button><button type="button" data-turn="x">縦に 90° 起こす</button><button type="button" data-turn="z">左右に 90° かたむける</button></div>
+    <label class="f">名前 <input type="text" id="shipName" maxlength="20" autocomplete="off"></label>
+    <label class="f">全長 <input type="range" id="shipLen" min="${SHIP_LEN[0]}" step="1"><b id="shipLenV"></b></label>
+    <p class="stats" id="shipStats"></p><p class="err" id="shipErr" role="alert" hidden></p>${id ? '' : SHIP_HELP}
+    <div class="row">${id ? '<button type="button" class="del" data-ship="del">この艦を消す</button>' : ''}<button type="button" data-ship="no">やめる</button><button type="button" class="go" data-ship="ok">${id ? '保存する' : '次へ：性能を決める'}</button></div>`);
+  el('shipName').value = name;
+  const cvs = el('shipView'), r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 2, 0.1, 100);
+  const w = cvs.clientWidth || 300, h = cvs.clientHeight || 180;
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  sc.background = new THREE.Color(0xbfd9e8); sc.add(new THREE.HemisphereLight(0xffffff, 0x5b7487, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(3, 5, 2); sc.add(sun);
+  const turn = new THREE.Group(), fit = new THREE.Group(), arrow = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 20), new THREE.MeshBasicMaterial({ color: 0xff7a3d }));
+  let light = null, bow = null, fitted = false;
+  src.traverse((o) => { const n = (o.name || '').trim(); if (!light && LIGHT_RE.test(n)) light = o; if (!bow && BOW_RE.test(n)) bow = o; if (n === '前方') o.visible = false; if (o.userData && o.userData.sgFit) fitted = true; if (o.isMesh) for (const m of [].concat(o.material)) m.side = THREE.DoubleSide; });
+  arrow.rotation.x = Math.PI / 2; turn.add(src); fit.add(turn); sc.add(fit, arrow);
+  Object.assign(SHIPUI, { P: { r, scene: sc, cam, turn, fit, arrow, yaw: 0.9, drag: null }, buf, id, tris });
+  // はじめの向き：ライトか前方の部品がある側 → なければ長いほうを前後に
+  SHIPUI.q.identity(); sc.updateMatrixWorld(true);
+  const b0 = new THREE.Box3().setFromObject(src), s0 = b0.getSize(new THREE.Vector3());
+  if (!fitted) {
+    const f = light || bow; let a = 0;
+    if (f) { const c = b0.getCenter(new THREE.Vector3()), p = new THREE.Box3().setFromObject(f).getCenter(new THREE.Vector3()); a = Math.round(-Math.atan2(p.x - c.x, p.z - c.z) / (Math.PI / 2)) * (Math.PI / 2); } else if (s0.x > s0.z) a = Math.PI / 2;
+    SHIPUI.q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
+  }
+  const L = Math.max(s0.x, s0.z);
+  SHIPUI.want = L >= SHIP_LEN[0] && L <= SHIP_LEN[1] ? L : 60;   // 1 単位 = 1m で作っていなければ、60m から始める
+  shipRefit();
+}
+const SHIP_AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+function shipRefit() {   // 向きが変わった：箱を測りなおして、絵を合わせる
+  const P = SHIPUI.P; if (!P) return;
+  P.fit.scale.setScalar(1); P.fit.position.set(0, 0, 0); P.turn.position.set(0, 0, 0); P.turn.quaternion.copy(SHIPUI.q); P.fit.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(P.turn), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  SHIPUI.raw = s;
+  SHIPUI.max = Math.max(1, Math.floor(Math.min(SHIP_LEN[1], SHIP_W * s.z / Math.max(1e-9, s.x), SHIP_H * s.z / Math.max(1e-9, s.y))));
+  P.turn.position.copy(c).negate(); const k = 2 / Math.max(s.x, s.y, s.z, 1e-9); P.fit.scale.setScalar(k);
+  P.arrow.position.set(0, 0, s.z * k / 2 + 0.28);
+  P.dist = Math.max(3.1, 4.9 / P.cam.aspect);
+  shipShow(); shipDraw();
+}
+function shipDraw() {
+  const P = SHIPUI.P; if (!P) return;
+  P.cam.position.set(Math.sin(P.yaw) * P.dist, P.dist * 0.38, Math.cos(P.yaw) * P.dist); P.cam.lookAt(0, 0, 0.1); P.r.render(P.scene, P.cam);
+}
+function shipShow() {
+  const U = SHIPUI, ok = U.max >= SHIP_LEN[0], inp = el('shipLen');
+  inp.max = Math.max(SHIP_LEN[0], U.max); U.len = THREE.MathUtils.clamp(U.want, SHIP_LEN[0], Math.max(SHIP_LEN[0], U.max));
+  inp.value = U.len; el('shipLenV').textContent = `${Math.round(U.len)}m`;
+  const k = U.len / U.raw.z, d = { x: U.raw.x * k, y: U.raw.y * k, z: U.len };
+  el('shipStats').textContent = ok ? `幅 ${d.x.toFixed(1)}m・高さ ${d.y.toFixed(1)}m・スペース ${subSpace(d)}（魚雷 1 本 = 1）。大きいほど HP とスペースが多く、重くて動きがにぶい。全長は ${U.max}m まで（幅 ${SUB_LIMITS.width}m・高さ ${SUB_LIMITS.height}m まで）`
+    + (U.tris > 100000 ? `。${Math.round(U.tris / 10000)} 万三角形あるので、スマホでは重いかもしれません` : '') : 'この向きでは幅か高さが大きすぎます。艦首が矢印の側に来るように回してください';
+  el('shipBox').querySelector('[data-ship="ok"]').disabled = !ok;
+}
+async function saveShip() {
+  const U = SHIPUI; if (U.busy || !U.P) return;
+  if (SPVP || aiBattle) { showMsg('対戦中は保存できません'); return; }
+  U.busy = true;
+  const okB = el('shipBox').querySelector('[data-ship="ok"]'), id = U.id || 'c-' + Math.random().toString(36).slice(2, 10).padEnd(4, '0'), isNew = !U.id;
+  okB.disabled = true; el('shipErr').hidden = true;
+  try {
+    const name = cleanShipName(el('shipName').value), k = U.len / U.raw.z, glb = wrapGlb(U.buf, U.q.toArray(), [k, k, k], true);
+    const item = await buildThing(glb, name, 'sub'), s = item.size;   // ルールに合うか、ためしに作る
+    const S = { id, name, size: [s.x, s.y, s.z].map((x) => Math.round(x * 100) / 100), tris: U.tris, at: isNew ? Date.now() : SHIPS.find((q) => q.id === id).at };
+    await shipTx('readwrite', (m, g) => { m.put(S); g.put(glb, id); });
+    const i = SHIPS.findIndex((q) => q.id === id); if (i >= 0) SHIPS[i] = S; else SHIPS.push(S);
+    closeShipDlg();
+    const v = await sgSpawnMine(id);
+    renderSgTitle();
+    if (isNew && v && SG.kind === id) await sgDesign();
+  } catch (e) {
+    console.warn('saveShip', e);
+    if (!U.P) return;
+    el('shipErr').textContent = e instanceof RuleError ? e.reasons.join('・') : e && e.name === 'QuotaExceededError' ? 'この端末の保存場所がいっぱいです。使わない艦を消してください' : '保存できませんでした。プライベートブラウズでは保存できないことがあります';
+    el('shipErr').hidden = false; okB.disabled = false;
+  } finally { U.busy = false; }
+}
+async function deleteShip(b) {
+  if (SHIPUI.busy) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと消えます'; return; }
+  const id = SHIPUI.id;
+  try { await shipTx('readwrite', (m, g) => { m.delete(id); g.delete(id); }); } catch (e) { showMsg('消せませんでした'); return; }
+  const i = SHIPS.findIndex((q) => q.id === id); if (i >= 0) SHIPS.splice(i, 1);
+  try { localStorage.removeItem('sg.cfg.' + id); } catch (e) { /* そのまま */ }
+  closeShipDlg();
+  if (SG.kind === id) await sgSpawnMine('std');
+  renderSgTitle();
+}
+el('shipFile').addEventListener('change', () => { const f = [...el('shipFile').files]; el('shipFile').value = ''; if (f.length) importShip(f); });
+el('shipBox').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.turn) { SHIPUI.q.premultiply(new THREE.Quaternion().setFromAxisAngle(SHIP_AX['xyz'.indexOf(b.dataset.turn)], Math.PI / 2)).normalize(); shipRefit(); return; }
+  if (b.dataset.ship === 'file') el('shipFile').click();
+  if (b.dataset.ship === 'no' && !SHIPUI.busy) closeShipDlg();
+  if (b.dataset.ship === 'ok') saveShip();
+  if (b.dataset.ship === 'del') deleteShip(b);
+});
+el('shipBox').addEventListener('input', (e) => { if (e.target.id === 'shipLen') { SHIPUI.want = +e.target.value; shipShow(); } });
+el('shipDlg').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !SHIPUI.busy) closeShipDlg(); });
+el('shipBox').addEventListener('pointerdown', (e) => { if (e.target.id !== 'shipView' || !SHIPUI.P) return; SHIPUI.P.drag = [e.clientX, SHIPUI.P.yaw]; e.target.setPointerCapture(e.pointerId); });
+el('shipBox').addEventListener('pointermove', (e) => { const P = SHIPUI.P; if (!P || !P.drag) return; P.yaw = P.drag[1] - (e.clientX - P.drag[0]) * 0.012; shipDraw(); });
+for (const ev of ['pointerup', 'pointercancel']) el('shipBox').addEventListener(ev, () => { if (SHIPUI.P) SHIPUI.P.drag = null; });
+
 /* ================= 潜水艦バトル：タイトル・艦えらび・対戦の流れ（2026-12-29） =================
    ・ひらくと、海のどこかで自分の艦に乗った状態から始まり、タイトルの画面が出る
    ・艦は 4 種類（シーキャットの大きさ違い）。設計は種類ごとにこの端末へ覚える（sg.cfg.<種類>）
@@ -13555,14 +13845,19 @@ const SG_KINDS = [
   { k: 'm', name: '中型艦', note: '全長 42m', s: 1.4 },
   { k: 'l', name: '大型艦', note: '全長 75m・魚雷をたくさん積める', s: 2.5 },
 ];
-const sgKind = (k) => SG_KINDS.find((K) => K.k === k) || SG_KINDS[0];
+const sgAllKinds = () => [...SG_KINDS, ...SHIPS.map(shipKind)];   // はじめからある艦 ＋ 自分で読み込んだ艦
+const sgKind = (k) => (k === 'c' ? { k: 'c', name: '自作艦' } : sgAllKinds().find((K) => K.k === k) || SG_KINDS[0]);   // 'c'：ほかの人の自分の艦
 const SG = { kind: 'std', v: null, busy: false, was: false, backAt: 0, sunkAt: 0, remote: new Map(), pend: new Set() };
-try { const k = localStorage.getItem('sg.kind'); if (SG_KINDS.some((K) => K.k === k)) SG.kind = k; } catch (e) { /* はじめは標準艦 */ }
+try { const k = localStorage.getItem('sg.kind'); if (SG_KINDS.some((K) => K.k === k) || isMyShip(k)) SG.kind = k; } catch (e) { /* はじめは標準艦 */ }
 function sgLoadCfg(k) { try { const o = JSON.parse(localStorage.getItem('sg.cfg.' + k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
 function sgSaveCfg(k, c) { try { localStorage.setItem('sg.cfg.' + k, JSON.stringify(c)); } catch (e) { /* 覚えられなくても遊べる */ } }
-function sgBuf(k) { const K = sgKind(k), b = b64ToBuf(SEACAT_GLB_B64); return K.s === 1 ? b : scaleGlb(b, K.s); }
-async function sgBuild(k, cfg, x, z, h, extra) {
-  const K = sgKind(k), item = await buildThing(sgBuf(k), K.name, 'sub');
+async function sgBuf(k, dims) {
+  if (k === 'c') return standInGlb(dims);
+  if (isMyShip(k)) return shipGlb(k);
+  const K = sgKind(k), b = b64ToBuf(SEACAT_GLB_B64); return K.s === 1 ? b : scaleGlb(b, K.s);
+}
+async function sgBuild(k, cfg, x, z, h, extra, dims) {
+  const K = sgKind(k), item = await buildThing(await sgBuf(k, dims), K.name, 'sub');
   if (cfg) applySubCfg(item, cfg);
   return makeVehicle(item, x, z, h, Object.assign({ name: K.name }, extra));
 }
@@ -13587,9 +13882,10 @@ async function sgSpawnMine(k, at) {
     return v;
   } catch (e) {
     console.warn('sgSpawnMine', e);
-    showMsg('潜水艦を出せませんでした');
-    return null;
+    showMsg(isMyShip(k) ? '自分の艦を読めなかったので、シーキャットを出します' : '潜水艦を出せませんでした');
+    if (!isMyShip(k)) return null;
   } finally { SG.busy = false; }
+  return sgSpawnMine('std', at);
 }
 // 艦の種類を変える・設計を変える（タイトルから）
 async function sgPickKind(k) {
@@ -13624,9 +13920,9 @@ function sgSyncRemote() {
   for (const [id, w] of want) {
     if (SG.remote.has(id) || SG.pend.has(id)) continue;
     SG.pend.add(id);
-    const [k, txt] = w.o.t.sg, vc = w.o.t.vc || { x: w.o.t.x, z: w.o.t.z, h: w.o.t.f };
+    const [k, txt, dims] = w.o.t.sg, vc = w.o.t.vc || { x: w.o.t.x, z: w.o.t.z, h: w.o.t.f };
     let cfg = null; try { const c = JSON.parse(txt); if (c && typeof c === 'object') cfg = c; } catch (e) { /* 標準の設計 */ }
-    sgBuild(k, cfg, vc.x, vc.z, vc.h || 0, { id, shared: true, name: `${peerName(w.tab)}の${sgKind(k).name}` }).then((v) => {
+    sgBuild(k, cfg, vc.x, vc.z, vc.h || 0, { id, shared: true, name: `${peerName(w.tab)}の${sgKind(k).name}` }, dims).then((v) => {
       SG.pend.delete(id);
       const now = net.others.get(w.tab);
       if (!now || !now.t || now.t.v !== id || !now.t.sg || now.t.sg.join('|') !== w.sig || SG.remote.has(id)) { removeVehicle(v); return; }
@@ -13645,8 +13941,9 @@ function sgTitle(open) {
 }
 function renderSgTitle() {
   const v = SG.v, c = v ? subScOf(v) : null;
-  el('sgKinds').innerHTML = SG_KINDS.map((K) => `<button type="button" data-sgk="${K.k}" aria-pressed="${K.k === SG.kind}">${K.name}<small>${K.note}</small></button>`).join('');
+  el('sgKinds').innerHTML = sgAllKinds().map((K) => `<button type="button" data-sgk="${K.k}" aria-pressed="${K.k === SG.kind}">${escH(K.name)}<small>${K.note}</small></button>`).join('');
   el('sgSpec').innerHTML = v && c ? `いまの艦：<b>${escH(sgKind(SG.kind).name)}</b>・${c.pw === 'd' ? `🔋 通常動力（電池 ${c.bat} 個）` : '☢ 原潜'}・最高 ${c.kt} ノット・最大深度 ${c.dep}m・HP ${hpMaxOf(v)}・魚雷 弾頭 ${c.war}／誘導 ${c.guide}／デコイ ${c.decoy}` : '潜水艦を準備しています…';
+  el('sgShipEdit').hidden = !isMyShip(SG.kind);
   el('sgWho').textContent = myName ? `${myName} 艦長` : '';
   el('sgOnline').textContent = net.room ? (net.others.size ? `いまオンライン：あなたと ${net.others.size} 人` : 'いまオンライン：あなただけ') : 'オフライン（コンピュータとだけ対戦できます）';
   renderSpvpList();
@@ -13655,6 +13952,8 @@ el('sgAi').append(el('aiStart')); el('sgPvp').append(el('spvpList'));   // ☰ �
 el('aiPos').setAttribute('aria-pressed', 'true'); el('aiPos').textContent = 'スタート：ランダムな海・5km 以上（押すといまの場所）';
 el('sgKinds').addEventListener('click', (e) => { const b = e.target.closest('[data-sgk]'); if (b) sgPickKind(b.dataset.sgk); });
 el('sgDesign').addEventListener('click', () => sgDesign());
+el('sgShipAdd').addEventListener('click', () => shipStart());
+el('sgShipEdit').addEventListener('click', () => editMyShip(SG.kind));
 el('sgFree').addEventListener('click', () => { sgTitle(false); showMsg('自由に航行できます。右上の 🏠 でタイトルにもどります'); cv.focus(); });
 el('sgHelpBtn').addEventListener('click', () => openSubHelp('nav'));
 el('sgName').addEventListener('click', () => askName());
@@ -13683,9 +13982,11 @@ function stepGame() {
   const home = el('sgHome'), hh = busy || !el('sgTitle').hidden;
   if (home.hidden !== hh) home.hidden = hh;
 }
-window.__sg = { SG, sgSpawnMine, sgSyncRemote, syncPeers, sgTitle, stopAiBattle, get aiBattle() { return aiBattle; }, get ride() { return ride; }, vehicles, net, heightAt, damageSub, myTab };   // テスト用
+window.__sg = { SHIPS, importShip, SG, sgSpawnMine, sgSyncRemote, syncPeers, sgTitle, stopAiBattle, get aiBattle() { return aiBattle; }, get ride() { return ride; }, vehicles, net, heightAt, damageSub, myTab };   // テスト用
 // はじめ：自分の艦を出してタイトルへ
 (async () => {
+  await loadShips();
+  if (isMyShip(SG.kind) && !SHIPS.some((S) => S.id === SG.kind)) SG.kind = 'std';   // 消えていたら標準艦
   await sgSpawnMine(SG.kind, [player.pos.x, player.pos.z]);
   if (myName || !window.WORLD_CONFIG || !window.WORLD_CONFIG.supabaseUrl) sgTitle(true);
 })();
@@ -13705,6 +14006,7 @@ el('loading').hidden = true;
     <h2>艦をえらぶ</h2>
     <div id="sgKinds" class="sgkinds"></div>
     <p id="sgSpec" class="sgspec"></p>
+    <div class="sgrow sgmine"><button type="button" id="sgShipAdd">＋ 自分の艦を読み込む（glTF）</button><button type="button" id="sgShipEdit" hidden>✏️ この艦をなおす</button></div>
     <div class="sgrow"><button type="button" id="sgDesign">🛠 設計を変える（動力・電池・武装）</button><button type="button" id="sgHelpBtn">📖 遊び方</button></div>
     <h2>コンピュータと対戦</h2>
     <div id="sgAi"></div>
